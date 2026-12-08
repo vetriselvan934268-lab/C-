@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c7a">
+  <meta name="description" content="Analyze electricity consumption and estimate progressive-slab bills using your saved meter readings.">
+  <title>Voltwise | Smart Electricity System</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Voltwise home">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <span class="brand-copy"><strong>Voltwise</strong><small>Electricity insights</small></span>
+      </a>
+
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-view="dashboard"><span aria-hidden="true">⌂</span>Home dashboard</button>
+        <button class="nav-link" type="button" data-view="consumption"><span aria-hidden="true">▤</span>Input &amp; data</button>
+        <button class="nav-link" type="button" data-view="bill"><span aria-hidden="true">₹</span>Bill calculator</button>
+        <button class="nav-link" type="button" data-view="analysis"><span aria-hidden="true">▥</span>Consumption analysis</button>
+        <button class="nav-link" type="button" data-view="prediction"><span aria-hidden="true">✦</span>Bill prediction</button>
+        <button class="nav-link" type="button" data-view="suggestions"><span aria-hidden="true">☼</span>Energy suggestions</button>
+        <button class="nav-link" type="button" data-view="history"><span aria-hidden="true">◷</span>Bill history</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-icon" aria-hidden="true">✦</span>
+          <strong>Know your usage</strong>
+          <p>Save monthly readings to unlock your personal trends and estimates.</p>
+        </div>
+        <div class="sidebar-foot">C++ powered · Local SQLite storage</div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="topbar-title">
+          <span class="eyebrow">SMART ELECTRICITY SYSTEM</span>
+          <h1 id="pageTitle">Home dashboard</h1>
+        </div>
+        <div class="topbar-status"><span class="status-dot"></span><span>Backend ready</span></div>
+      </header>
+
+      <main class="content">
+        <section class="page active" id="page-dashboard" data-page="dashboard">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR ENERGY, AT A GLANCE</p>
+              <h2>Make every unit count.</h2>
+              <p class="muted">Add meter readings to see real consumption insights and bill estimates.</p>
+            </div>
+            <button class="button button-primary" type="button" data-view="consumption"><span aria-hidden="true">＋</span> Add a reading</button>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-copy">
+              <span class="hero-kicker">SMART ELECTRICITY CONSUMPTION ANALYSIS AND BILL PREDICTION SYSTEM</span>
+              <h2>Understand today.<br><span>Plan for tomorrow.</span></h2>
+              <p>Your readings are processed by a C++ calculation service and stored locally in SQLite.</p>
+              <button class="button button-light" type="button" data-view="analysis">Explore your analysis <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="hero-graphic" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="hero-bolt">ϟ</div>
+              <div class="hero-spark spark-one">✦</div>
+              <div class="hero-spark spark-two">✧</div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div><h3>Consumption overview</h3><p class="muted">Based on saved meter readings</p></div>
+            <span class="data-scope" id="dashboardScope">All consumers</span>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon blue" aria-hidden="true">ϟ</span><span class="stat-label">Total consumption</span><strong id="dashTotal">—</strong><small>kWh saved in records</small></article>
+            <article class="stat-card"><span class="stat-icon green" aria-hidden="true">⌁</span><span class="stat-label">Monthly average</span><strong id="dashAverage">—</strong><small>kWh per recorded month</small></article>
+            <article class="stat-card"><span class="stat-icon amber" aria-hidden="true">↗</span><span class="stat-label">Highest month</span><strong id="dashHighest">—</strong><small id="dashHighestMonth">No recorded readings yet</small></article>
+            <article class="stat-card"><span class="stat-icon violet" aria-hidden="true">▤</span><span class="stat-label">Saved readings</span><strong id="dashCount">0</strong><small>from your database</small></article>
+          </div>
+
+          <div class="dashboard-bottom">
+            <article class="card recent-card">
+              <div class="card-heading"><div><h3>Recent readings</h3><p class="muted">Newest records first</p></div><button class="text-button" type="button" data-view="consumption">View all <span aria-hidden="true">→</span></button></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Month</th><th>Consumer ID</th><th>Current units</th><th>Difference</th></tr></thead>
+                  <tbody id="dashboardRecent"><tr><td class="empty-cell" colspan="4">No readings saved yet. Add your first monthly reading.</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="card quick-card">
+              <div class="card-heading"><div><h3>Quick actions</h3><p class="muted">Jump into a module</p></div></div>
+              <button class="quick-link" type="button" data-view="bill"><span class="quick-icon">₹</span><span><strong>Calculate a bill</strong><small>Progressive tariff breakdown</small></span><b>→</b></button>
+              <button class="quick-link" type="button" data-view="prediction"><span class="quick-icon violet-bg">✦</span><span><strong>Estimate next month</strong><small>Use your actual history</small></span><b>→</b></button>
+              <button class="quick-link" type="button" data-view="suggestions"><span class="quick-icon green-bg">☼</span><span><strong>Save energy</strong><small>Personalized usage tips</small></span><b>→</b></button>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-consumption" data-page="consumption">
+          <div class="page-intro">
+            <div><p class="eyebrow">MODULE 01 · INPUT &amp; DATA MANAGEMENT</p><h2>Record your consumption</h2><p class="muted">Enter a meter reading to calculate the month-over-month change and save it to your database.</p></div>
+          </div>
+          <div class="two-column">
+            <article class="card form-card">
+              <div class="card-heading"><div><h3>Monthly meter details</h3><p class="muted">All fields are required</p></div><span class="card-icon">ϟ</span></div>
+              <form id="consumptionForm" class="form-grid">
+                <label>Consumer name<input name="consumerName" type="text" maxlength="120" autocomplete="name" required placeholder="e.g. Ananya Kumar"></label>
+                <label>Consumer ID<input name="consumerId" type="text" maxlength="64" required placeholder="e.g. CON-2048"></label>
+                <label>Meter number<input name="meterNumber" type="text" maxlength="64" required placeholder="Enter your meter number"></label>
+                <label>Current month<input name="month" id="consumptionMonth" type="month" required></label>
+                <label>Current month units <span class="label-hint">(kWh)</span><input name="currentUnits" type="number" min="0" step="any" required placeholder="0.00"></label>
+                <label>Previous month units <span class="label-hint">(kWh)</span><input name="previousUnits" type="number" min="0" step="any" required placeholder="0.00"></label>
+                <div class="form-actions"><button class="button button-primary" type="submit">Calculate &amp; save <span aria-hidden="true">→</span></button><span class="form-status" id="consumptionStatus" aria-live="polite"></span></div>
+              </form>
+            </article>
+            <article class="card result-card" id="consumptionResult" aria-live="polite">
+              <div class="result-placeholder" id="consumptionPlaceholder">
+                <span class="placeholder-icon">ϟ</span><h3>Your analysis will appear here</h3><p>Enter the current and previous month readings, then select <strong>Calculate &amp; save</strong>.</p>
+              </div>
+              <div class="result-content hidden" id="consumptionResultContent">
+                <div class="success-heading"><span class="success-check">✓</span><div><h3>Data saved successfully!</h3><p class="muted" id="resultMonth"></p></div></div>
+                <div class="result-metrics">
+                  <div><span>Current month</span><strong id="resultCurrent">—</strong><small>kWh</small></div>
+                  <div><span>Previous month</span><strong id="resultPrevious">—</strong><small>kWh</small></div>
+                  <div><span>Consumption difference</span><strong id="resultDifference">—</strong><small>kWh</small></div>
+                  <div><span>Monthly average</span><strong id="resultAverage">—</strong><small>kWh</small></div>
+                </div>
+                <div class="change-banner"><span>Percentage change</span><strong id="resultPercentage">—</strong></div>
+                <p class="small-note">When previous usage is zero, percentage change is undefined and shown as N/A.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="card table-card">
+            <div class="card-heading"><div><h3>Stored consumption data</h3><p class="muted">Saved to SQLite · newest record first</p></div><button class="button button-secondary button-small" type="button" id="refreshConsumption">↻ Refresh</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>S.No</th><th>Month</th><th>Consumer ID</th><th>Current units</th><th>Previous units</th><th>Difference</th><th>Average</th><th>Date &amp; time</th><th></th></tr></thead>
+                <tbody id="consumptionRows"><tr><td class="empty-cell" colspan="9">Loading saved records…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-bill" data-page="bill">
+          <div class="page-intro">
+            <div><p class="eyebrow">MODULE 02 · BILL CALCULATION</p><h2>Calculate your electricity bill</h2><p class="muted">Progressive slab charges are calculated in C++ from the units you enter.</p></div>
+          </div>
+          <div class="two-column bill-layout">
+            <article class="card form-card">
+              <div class="card-heading"><div><h3>Consumer details</h3><p class="muted">Enter the billing meter details</p></div><span class="card-icon">₹</span></div>
+              <form id="billForm" class="form-grid">
+                <label>Consumer name<input name="consumerName" type="text" maxlength="120" autocomplete="name" required placeholder="Enter consumer name"></label>
+                <label>Meter number<input name="meterNumber" type="text" maxlength="64" required placeholder="Enter meter number"></label>
+                <label>Consumer ID<input name="consumerId" type="text" maxlength="64" required placeholder="Enter consumer ID"></label>
+                <label>Current month units <span class="label-hint">(kWh)</span><input name="units" type="number" min="0" step="any" required placeholder="Enter units consumed"></label>
+                <div class="form-actions"><button class="button button-primary" type="submit">Calculate bill <span aria-hidden="true">→</span></button><span class="form-status" id="billStatus" aria-live="polite"></span></div>
+              </form>
+            </article>
+            <article class="card result-card" id="billResult" aria-live="polite">
+              <div class="result-placeholder" id="billPlaceholder">
+                <span class="placeholder-icon rupee">₹</span><h3>Your bill breakdown will appear here</h3><p>Submit your meter details to calculate a dynamic bill.</p>
+              </div>
+              <div class="result-content hidden" id="billResultContent">
+                <div class="success-heading"><span class="success-check">✓</span><div><h3>Bill calculated successfully!</h3><p class="muted" id="billConsumerLabel"></p></div></div>
+                <div class="bill-total"><span>Total electricity bill</span><strong id="billTotal">₹0.00</strong><small id="billUnitsLabel">0 kWh</small></div>
+                <div class="bill-context" id="billContext"></div>
+                <div class="button-row">
+                  <button class="button button-secondary button-small" type="button" id="downloadBill">↓ Download as PDF</button>
+                  <button class="button button-secondary button-small" type="button" id="printBill">Print bill</button>
+                  <button class="button button-success button-small" type="button" id="saveBill" disabled>Save bill history</button>
+                </div>
+                <span class="form-status" id="saveBillStatus" aria-live="polite"></span>
+              </div>
+            </article>
+          </div>
+
+          <article class="card table-card">
+            <div class="card-heading"><div><h3>Progressive tariff breakdown</h3><p class="muted">Only the units within each tier are charged at that tier’s rate.</p></div><span class="pill">Example tariff</span></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Slab</th><th>Units in slab</th><th>Rate per unit</th><th>Energy charge</th></tr></thead><tbody id="slabRows"></tbody></table>
+            </div>
+            <div class="charge-summary" id="chargeSummary"><span>Energy charge <strong id="summaryEnergy">—</strong></span><span>Fixed charge <strong id="summaryFixed">—</strong></span><span>Electricity duty (5%) <strong id="summaryDuty">—</strong></span><span>Other charges <strong id="summaryOther">—</strong></span></div>
+          </article>
+          <article class="card bill-tips">
+            <div class="card-heading"><div><h3>Simple ways to save energy</h3><p class="muted">A few everyday habits can help reduce unnecessary consumption.</p></div><button class="text-button" type="button" data-view="suggestions">More suggestions <span aria-hidden="true">→</span></button></div>
+            <div class="bill-tips-row"><span><b>☼</b> Switch off unused lights</span><span><b>✦</b> Choose efficient appliances</span><span><b>❄</b> Use cooling thoughtfully</span></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-analysis" data-page="analysis">
+          <div class="page-intro page-intro-actions">
+            <div><p class="eyebrow">MODULE 03 · CONSUMPTION ANALYSIS</p><h2>Your consumption analysis</h2><p class="muted">Charts and summaries use readings saved in the consumption module.</p></div>
+            <button class="button button-secondary" type="button" id="refreshAnalysis">↻ Refresh analysis</button>
+          </div>
+          <div class="stats-grid analysis-stats">
+            <article class="stat-card"><span class="stat-icon blue">ϟ</span><span class="stat-label">Total consumption</span><strong id="analysisTotal">—</strong><small>kWh across saved records</small></article>
+            <article class="stat-card"><span class="stat-icon green">⌁</span><span class="stat-label">Average monthly</span><strong id="analysisAverage">—</strong><small>kWh per recorded month</small></article>
+            <article class="stat-card"><span class="stat-icon amber">↗</span><span class="stat-label">Highest month</span><strong id="analysisHigh">—</strong><small id="analysisHighMonth">No data</small></article>
+            <article class="stat-card"><span class="stat-icon violet">↘</span><span class="stat-label">Lowest month</span><strong id="analysisLow">—</strong><small id="analysisLowMonth">No data</small></article>
+          </div>
+          <div class="chart-grid">
+            <article class="card chart-card"><div class="card-heading"><div><h3>Monthly electricity consumption</h3><p class="muted">Actual monthly units (kWh)</p></div></div><div class="chart-container" id="barChartContainer"><canvas id="consumptionBarChart" aria-label="Bar chart of monthly electricity consumption"></canvas><p class="chart-empty hidden" id="barChartEmpty">Add consumption records to see your monthly chart.</p></div></article>
+            <article class="card chart-card"><div class="card-heading"><div><h3>Consumption trend</h3><p class="muted">Month-wise usage trend (kWh)</p></div></div><div class="chart-container" id="lineChartContainer"><canvas id="consumptionLineChart" aria-label="Line chart of monthly electricity consumption"></canvas><p class="chart-empty hidden" id="lineChartEmpty">Save at least two months of readings to see a consumption trend.</p></div></article>
+          </div>
+          <article class="card table-card">
+            <div class="card-heading"><div><h3>Month-wise comparison</h3><p class="muted">Changes use the entered previous-month values.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Month</th><th>Current units</th><th>Previous units</th><th>Difference</th><th>Change</th></tr></thead><tbody id="comparisonRows"><tr><td class="empty-cell" colspan="5">Loading data…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-prediction" data-page="prediction">
+          <div class="page-intro">
+            <div><p class="eyebrow">MODULE 04 · BILL PREDICTION</p><h2>Plan your next electricity bill</h2><p class="muted">Enter units manually or estimate from the consumer’s saved monthly readings.</p></div>
+          </div>
+          <div class="two-column">
+            <article class="card form-card">
+              <div class="card-heading"><div><h3>Prediction inputs</h3><p class="muted">Leave units blank to use your history</p></div><span class="card-icon violet-icon">✦</span></div>
+              <form id="predictionForm" class="form-grid single-column">
+                <label>Consumer ID <span class="label-hint">(needed for historical estimate)</span><input name="consumerId" id="predictionConsumerId" type="text" maxlength="64" placeholder="Enter consumer ID"></label>
+                <label>Predicted units <span class="label-hint">(optional, kWh)</span><input name="units" type="number" min="0" step="any" placeholder="Leave blank to estimate from history"></label>
+                <div class="info-callout"><span aria-hidden="true">ⓘ</span><p>Historical estimates use a simple linear trend from up to six saved months. This is a project forecast, not a trained machine-learning model or an official bill.</p></div>
+                <div class="form-actions"><button class="button button-primary" type="submit">Estimate my bill <span aria-hidden="true">→</span></button><span class="form-status" id="predictionStatus" aria-live="polite"></span></div>
+              </form>
+            </article>
+            <article class="card result-card prediction-result" aria-live="polite">
+              <div class="result-placeholder" id="predictionPlaceholder">
+                <span class="placeholder-icon violet-icon">✦</span><h3>Your estimate will appear here</h3><p>Use a manual unit amount or a consumer ID with saved history.</p>
+              </div>
+              <div class="result-content hidden" id="predictionResultContent">
+                <div class="estimate-label"><span>ESTIMATE · NOT AN OFFICIAL BILL</span><span aria-hidden="true">✦</span></div>
+                <h3>Estimated monthly bill</h3>
+                <div class="prediction-amount"><strong id="predictedTotal">₹0.00</strong><span id="predictedUnits">0 kWh predicted</span></div>
+                <p class="muted" id="predictionMethod">—</p>
+                <div class="estimate-breakdown" id="predictionBreakdown"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-suggestions" data-page="suggestions">
+          <div class="page-intro">
+            <div><p class="eyebrow">MODULE 05 · ENERGY SAVING SUGGESTIONS</p><h2>Small changes, lower usage</h2><p class="muted">Practical ideas to help manage electricity consumption at home.</p></div>
+          </div>
+          <article class="card usage-insight hidden" id="usageInsight"></article>
+          <div class="suggestion-grid">
+            <article class="suggestion-card"><span class="suggestion-icon blue">☼</span><div><h3>Switch off when you leave</h3><p>Turn off lights, fans, and appliances in unoccupied rooms instead of leaving them on standby.</p></div><span class="suggestion-number">01</span></article>
+            <article class="suggestion-card"><span class="suggestion-icon green">✦</span><div><h3>Choose efficient appliances</h3><p>Look for energy ratings when replacing appliances and use efficient lighting where possible.</p></div><span class="suggestion-number">02</span></article>
+            <article class="suggestion-card"><span class="suggestion-icon amber">❄</span><div><h3>Use air conditioning thoughtfully</h3><p>Set a moderate temperature, clean filters regularly, and close doors and windows while cooling.</p></div><span class="suggestion-number">03</span></article>
+            <article class="suggestion-card"><span class="suggestion-icon violet">⌁</span><div><h3>Unplug idle chargers</h3><p>Disconnect chargers and electronics that are not in use to reduce unnecessary standby draw.</p></div><span class="suggestion-number">04</span></article>
+            <article class="suggestion-card"><span class="suggestion-icon blue">▤</span><div><h3>Monitor high-use devices</h3><p>Compare your monthly meter readings and check appliances when your recorded usage rises.</p></div><span class="suggestion-number">05</span></article>
+            <article class="suggestion-card"><span class="suggestion-icon green">◷</span><div><h3>Shift flexible usage</h3><p>Where your tariff supports it, run flexible appliances during lower-demand or off-peak periods.</p></div><span class="suggestion-number">06</span></article>
+          </div>
+          <p class="small-note suggestion-footnote">These are general energy-saving ideas. Any personalized usage note on this page is based on your saved meter readings.</p>
+        </section>
+
+        <section class="page" id="page-history" data-page="history">
+          <div class="page-intro page-intro-actions">
+            <div><p class="eyebrow">BILL HISTORY</p><h2>Saved bill calculations</h2><p class="muted">Only bills you choose to save are stored in the database.</p></div>
+            <button class="button button-secondary" type="button" id="refreshBills">↻ Refresh history</button>
+          </div>
+          <article class="card table-card">
+            <div class="card-heading"><div><h3>Bill records</h3><p class="muted">Newest bill first</p></div><span class="pill" id="billHistoryCount">0 bills</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Date &amp; time</th><th>Consumer</th><th>Consumer ID</th><th>Meter number</th><th>Units</th><th>Energy charge</th><th>Total bill</th></tr></thead><tbody id="billHistoryRows"><tr><td class="empty-cell" colspan="7">Loading bill history…</td></tr></tbody></table></div>
+          </article>
+          <div class="history-note"><span aria-hidden="true">ⓘ</span><p>Bill calculations are saved only after you select <strong>Save bill history</strong> in the bill calculator.</p></div>
+        </section>
+      </main>
+      <footer class="footer"><span>Voltwise · Smart Electricity Consumption Analysis and Bill Prediction System</span><span>Calculations processed by C++ · Records stored in SQLite</span></footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

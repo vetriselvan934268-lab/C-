@@ -1,0 +1,17 @@
+services:
+  electricity-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      ELECTRICITY_DB: /app/data/electricity.db
+      FRONTEND_DIR: /app/frontend
+      REQUIRE_AUTH: ${REQUIRE_AUTH:-true}
+      APP_USERNAME: ${APP_USERNAME:-}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+build
+cmake-build-*
+*.db
+*.sqlite
+*.sqlite3
+README.md
